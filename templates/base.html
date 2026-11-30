@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Inventory{% endblock %} · Restaurant Inventory Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="organisation-brand" href="{{ url_for('dashboard') }}">{{ current_organisation.name }}</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="{% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a class="{% if request.endpoint in ['inventory_page', 'edit_ingredient'] %}active{% endif %}" href="{{ url_for('inventory_page') }}">Inventory</a>
+      <a class="{% if request.endpoint in ['purchases_page', 'edit_purchase'] %}active{% endif %}" href="{{ url_for('purchases_page') }}">Purchases</a>
+      <a class="{% if request.endpoint == 'waste_page' %}active{% endif %}" href="{{ url_for('waste_page') }}">Waste</a>
+      <a class="{% if request.endpoint == 'expiry_page' %}active{% endif %}" href="{{ url_for('expiry_page') }}">Expiry</a>
+      <a class="{% if request.endpoint == 'reports_page' %}active{% endif %}" href="{{ url_for('reports_page') }}">Reports</a>
+    </nav>
+    <form method="post" action="{{ url_for('logout') }}">
+      <button class="button button-quiet" type="submit">Sign out</button>
+    </form>
+  </header>
+
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="notice notice-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

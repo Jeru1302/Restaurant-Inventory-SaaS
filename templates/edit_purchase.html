@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Edit purchase{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">STOCK MANAGEMENT</p>
+      <h1>Edit purchase</h1>
+      <p class="muted">Update the details for this delivery.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('purchases_page') }}">Back to purchases</a>
+  </div>
+  <section class="content-card edit-card purchase-edit-card">
+    <form method="post" class="form-stack">
+      <label for="ingredient_id">Ingredient</label>
+      <select id="ingredient_id" name="ingredient_id" required>
+        {% for ingredient in ingredients %}
+          <option value="{{ ingredient.id }}" {% if ingredient.id == purchase.ingredient_id %}selected{% endif %}>{{ ingredient.name }} ({{ ingredient.unit }})</option>
+        {% endfor %}
+      </select>
+      <label for="quantity">Quantity</label>
+      <input id="quantity" name="quantity" type="number" min="0.000001" step="any" value="{{ purchase.quantity }}" required>
+      <label for="supplier">Supplier</label>
+      <input id="supplier" name="supplier" type="text" maxlength="120" value="{{ purchase.supplier }}" required>
+      <label for="purchase_date">Purchase date</label>
+      <input id="purchase_date" name="purchase_date" type="date" value="{{ purchase.purchase_date }}" required>
+      <label for="expiry_date">Expiry date</label>
+      <input id="expiry_date" name="expiry_date" type="date" value="{{ purchase.expiry_date }}" required>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Save changes</button>
+        <a class="button button-quiet" href="{{ url_for('purchases_page') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

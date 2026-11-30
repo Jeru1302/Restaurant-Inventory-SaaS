@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Expiry dates{% endblock %}
+{% macro batch_table(batches, empty_message) %}
+  {% if batches %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ingredient / batch</th><th>Quantity</th><th>Supplier</th><th>Purchased</th><th>Expiry date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for batch in batches %}
+            <tr>
+              <td><strong>{{ batch.ingredient_name }}</strong><span class="table-subtext">Batch #{{ batch.purchase_id }}</span></td>
+              <td>{{ batch.quantity }} {{ batch.unit }}</td>
+              <td>{{ batch.supplier }}</td>
+              <td>{{ batch.purchase_date }}</td>
+              <td>{{ batch.expiry_date }}</td>
+              <td><span class="expiry-status expiry-status-{{ batch.status_type }}">{{ batch.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="expiry-empty-message">{{ empty_message }}</p>
+  {% endif %}
+{% endmacro %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">PURCHASE BATCHES</p>
+      <h1>Expiry dates</h1>
+      <p class="muted">Each purchase is shown separately, even when it contains the same ingredient.</p>
+    </div>
+    <div class="usage-pill">Today: <strong>{{ expiry_today }}</strong></div>
+  </div>
+
+  <section class="content-card expiry-section expiry-section-danger">
+    <div class="section-heading expiry-section-heading">
+      <div><h2>Expired</h2><p class="muted">{{ expired_batches|length }} purchase batches</p></div>
+    </div>
+    {{ batch_table(expired_batches, "There are no expired purchase batches.") }}
+  </section>
+
+  <section class="content-card expiry-section expiry-section-warning">
+    <div class="section-heading expiry-section-heading">
+      <div><h2>Expiring within 3 days</h2><p class="muted">Includes batches expiring today.</p></div>
+    </div>
+    {{ batch_table(expiring_soon_batches, "No batches expire within the next 3 days.") }}
+  </section>
+
+  <section class="content-card expiry-section">
+    <div class="section-heading expiry-section-heading">
+      <div><h2>Upcoming</h2><p class="muted">Batches with more than 3 days remaining.</p></div>
+    </div>
+    {{ batch_table(upcoming_batches, "No later expiry dates are recorded.") }}
+  </section>
+{% endblock %}

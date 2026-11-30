@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit ingredient{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">STOCK MANAGEMENT</p>
+      <h1>Edit ingredient</h1>
+      <p class="muted">Update the name or unit for this inventory item.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('inventory_page') }}">Back to inventory</a>
+  </div>
+  <section class="content-card edit-card">
+    <form method="post" class="form-stack">
+      <label for="name">Ingredient name</label>
+      <input id="name" name="name" type="text" value="{{ ingredient.name }}" maxlength="100" required>
+      <label for="unit">Unit</label>
+      <input id="unit" name="unit" type="text" value="{{ ingredient.unit }}" maxlength="30" required>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Save changes</button>
+        <a class="button button-quiet" href="{{ url_for('inventory_page') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

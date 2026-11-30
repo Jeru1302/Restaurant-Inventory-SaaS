@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% macro batch_table(batches, empty_message) %}
+  {% if batches %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ingredient / batch</th><th>Quantity</th><th>Supplier</th><th>Expiry</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for batch in batches %}
+            <tr>
+              <td><strong>{{ batch.ingredient_name }}</strong><span class="table-subtext">Batch #{{ batch.purchase_id }}</span></td>
+              <td>{{ batch.quantity }} {{ batch.unit }}</td>
+              <td>{{ batch.supplier }}</td>
+              <td>{{ batch.expiry_date }}</td>
+              <td><span class="expiry-status expiry-status-{{ batch.status_type }}">{{ batch.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="expiry-empty-message">{{ empty_message }}</p>
+  {% endif %}
+{% endmacro %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ORGANISATION OVERVIEW</p>
+      <h1>Reports</h1>
+      <p class="muted">Review stock, purchases, waste, and expiry in one place.</p>
+    </div>
+  </div>
+
+  <section class="content-card report-filter-card">
+    <div><h2>Waste report date range</h2><p class="muted">Dates apply to waste totals, reason breakdown, and waste by ingredient. Leave both blank to show all waste history.</p></div>
+    <form method="get" action="{{ url_for('reports_page') }}" class="date-filter-form">
+      <div class="field-group"><label for="start_date">From</label><input id="start_date" name="start_date" type="date" value="{{ start_date }}"></div>
+      <div class="field-group"><label for="end_date">To</label><input id="end_date" name="end_date" type="date" value="{{ end_date }}"></div>
+      <button class="button button-primary" type="submit">Apply dates</button>
+      {% if start_date or end_date %}<a class="button button-quiet" href="{{ url_for('reports_page') }}">Clear</a>{% endif %}
+    </form>
+  </section>
+
+  <section class="report-section">
+    <div class="report-section-heading"><div><p class="eyebrow">CURRENT STOCK</p><h2>Inventory report</h2></div><span class="section-count">{{ inventory_report|length }} ingredients</span></div>
+    <div class="content-card report-table-card">
+      {% if inventory_report %}
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ingredient</th><th>Purchased</th><th>Wasted</th><th>Available stock</th></tr></thead>
+          <tbody>{% for item in inventory_report %}<tr><td><strong>{{ item.name }}</strong></td><td>{{ item.purchased }} {{ item.unit }}</td><td>{{ item.wasted }} {{ item.unit }}</td><td><strong>{{ item.available }} {{ item.unit }}</strong></td></tr>{% endfor %}</tbody>
+        </table></div>
+      {% else %}<p class="report-empty">No ingredients are listed in this organisation yet.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="report-section">
+    <div class="report-section-heading"><div><p class="eyebrow">ALL RECORDED PURCHASES</p><h2>Purchase report</h2></div></div>
+    <div class="report-summary-strip">
+      <div><span>Purchase records</span><strong>{{ purchase_totals.purchase_count }}</strong></div>
+      <div><span>Total quantity purchased</span><strong>{{ purchase_totals.quantity }}</strong></div>
+      <p>Quantities are also listed by ingredient and unit below.</p>
+    </div>
+    <div class="content-card report-table-card">
+      {% if purchase_report %}
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ingredient</th><th>Purchase records</th><th>Quantity purchased</th></tr></thead>
+          <tbody>{% for item in purchase_report %}<tr><td><strong>{{ item.ingredient_name }}</strong></td><td>{{ item.purchase_count }}</td><td>{{ item.quantity }} {{ item.unit }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      {% else %}<p class="report-empty">No purchase data is available.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="report-section">
+    <div class="report-section-heading"><div><p class="eyebrow">{% if start_date or end_date %}SELECTED DATE RANGE{% else %}ALL RECORDED WASTE{% endif %}</p><h2>Waste report</h2></div><span class="section-count">{{ waste_totals.waste_count }} records</span></div>
+    <div class="report-summary-strip waste-summary-strip">
+      <div><span>Total wasted quantity</span><strong>{{ waste_totals.quantity }}</strong></div>
+      <p>Quantities are listed in each ingredient's unit; the summary is a simple total across the selected records.</p>
+    </div>
+    <div class="report-two-column">
+      <div class="content-card report-table-card">
+        <div class="section-heading"><div><h3>Waste by reason</h3><p class="muted">{{ start_date or 'All dates' }}{% if end_date %} to {{ end_date }}{% endif %}</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Reason</th><th>Records</th><th>Quantity</th></tr></thead>
+          <tbody>{% for reason, totals in waste_by_reason.items() %}<tr><td>{{ reason }}</td><td>{{ totals.count }}</td><td>{{ totals.quantity }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </div>
+      <div class="content-card report-table-card">
+        <div class="section-heading"><div><h3>Waste by ingredient</h3><p class="muted">Quantities retain their ingredient units.</p></div></div>
+        {% if waste_by_ingredient %}
+          <div class="table-wrap"><table>
+            <thead><tr><th>Ingredient</th><th>Records</th><th>Quantity</th></tr></thead>
+            <tbody>{% for item in waste_by_ingredient %}<tr><td>{{ item.ingredient_name }}</td><td>{{ item.waste_count }}</td><td>{{ item.quantity }} {{ item.unit }}</td></tr>{% endfor %}</tbody>
+          </table></div>
+        {% else %}<p class="report-empty">No ingredients are listed.</p>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="report-section">
+    <div class="report-section-heading"><div><p class="eyebrow">PURCHASE BATCHES</p><h2>Expiry report</h2></div><a class="text-link" href="{{ url_for('expiry_page') }}">Open expiry page <span aria-hidden="true">→</span></a></div>
+    <div class="report-two-column">
+      <div class="content-card report-table-card">
+        <div class="section-heading"><div><h3>Expired batches</h3><p class="muted">{{ expiry.expired_batches|length }} batches</p></div></div>
+        {{ batch_table(expiry.expired_batches, "No expired purchase batches.") }}
+      </div>
+      <div class="content-card report-table-card">
+        <div class="section-heading"><div><h3>Upcoming batches</h3><p class="muted">Includes near-term and later expiry dates.</p></div></div>
+        {{ batch_table(expiry.expiring_soon_batches + expiry.upcoming_batches, "No upcoming purchase batches.") }}
+      </div>
+    </div>
+  </section>
+{% endblock %}

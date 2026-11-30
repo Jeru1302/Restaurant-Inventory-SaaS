@@ -1,0 +1,19 @@
+version: "3.8"
+
+services:
+  web:
+    build:
+      context: .
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: "5000"
+      DATABASE_PATH: /app/instance/inventory.db
+      SECRET_KEY: "${SECRET_KEY:?Set a random SECRET_KEY in .env or the environment}"
+    volumes:
+      - restaurant_inventory_data:/app/instance
+      - ./instance:/initial-data:ro
+    restart: unless-stopped
+
+volumes:
+  restaurant_inventory_data:

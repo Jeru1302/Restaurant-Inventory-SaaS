@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">STOCK MANAGEMENT</p>
+      <h1>Inventory</h1>
+      <p class="muted">Add and maintain the ingredients for your organisation.</p>
+    </div>
+    <div class="usage-pill"><strong>{{ ingredient_count }}</strong> / {{ ingredient_limit }} ingredients</div>
+  </div>
+
+  <div class="inventory-layout">
+    <section class="content-card ingredient-list-card">
+      <div class="section-heading">
+        <div><h2>Your ingredients</h2><p class="muted">{{ ingredient_count }} currently listed</p></div>
+      </div>
+      {% if ingredients %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ingredient</th><th>Unit</th><th class="actions-heading">Actions</th></tr></thead>
+            <tbody>
+              {% for ingredient in ingredients %}
+                <tr>
+                  <td><span class="ingredient-dot" aria-hidden="true"></span>{{ ingredient.name }}</td>
+                  <td><span class="unit-tag">{{ ingredient.unit }}</span></td>
+                  <td class="row-actions">
+                    <a class="button button-small button-secondary" href="{{ url_for('edit_ingredient', ingredient_id=ingredient.id) }}">Edit</a>
+                    <form method="post" action="{{ url_for('delete_ingredient', ingredient_id=ingredient.id) }}" onsubmit="return confirm('Delete this ingredient?');">
+                      <button class="button button-small button-danger" type="submit">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">＋</span>
+          <h3>Your inventory is ready for its first ingredient</h3>
+          <p class="muted">Use the form to add an item to your organisation's inventory.</p>
+        </div>
+      {% endif %}
+    </section>
+
+    <aside class="content-card add-card">
+      <p class="eyebrow">NEW ITEM</p>
+      <h2>Add an ingredient</h2>
+      <p class="muted">You can add up to {{ ingredient_limit }} ingredients on this plan.</p>
+      {% if ingredient_count >= ingredient_limit %}
+        <div class="notice notice-info">You have reached your plan limit. Delete an item before adding another.</div>
+      {% else %}
+        <form method="post" action="{{ url_for('add_ingredient_form') }}" class="form-stack">
+          <label for="name">Ingredient name</label>
+          <input id="name" name="name" type="text" placeholder="e.g. Olive oil" maxlength="100" required>
+          <label for="unit">Unit</label>
+          <input id="unit" name="unit" type="text" placeholder="e.g. litres, kg, pieces" maxlength="30" required>
+          <button class="button button-primary button-wide" type="submit">Add ingredient</button>
+        </form>
+      {% endif %}
+      <div class="limit-note"><span class="limit-dot"></span> {{ ingredient_count }} of {{ ingredient_limit }} slots used</div>
+    </aside>
+  </div>
+{% endblock %}
