@@ -1,86 +1,241 @@
-# Restaurant Inventory Management System
+# Restaurant Inventory Management SaaS
 
-This is a beginner-friendly Flask and SQLite application for the college practical project.
+A multi-tenant restaurant inventory and waste management application built with **Python, Flask, SQLite, HTML, CSS and Docker**.
 
-## Run locally
+The application allows two independent customer organisations to use the same running service while keeping their inventory, purchases, waste records and reports separate.
 
-1. Create and activate a Python virtual environment.
-2. Install dependencies with `pip install -r requirements.txt`.
-3. In PowerShell, set a temporary session key and start the app:
+## Features
 
-   ```powershell
-   $env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
-   python app.py
-   ```
-4. Sign in using one of the demo accounts below. The database is created in `instance/inventory.db` the first time the app starts.
+- Organisation-specific login and dashboard
+- Ingredient inventory management (add, edit and delete)
+- Purchase records with supplier and expiry dates
+- Waste tracking by reason, including expired, spoiled and preparation waste
+- Expiry monitoring for expired, near-expiry and upcoming purchase batches
+- Inventory, purchase, waste and expiry reports
+- Server-side ingredient limits based on subscription plan
+- Tenant isolation using the organisation ID stored in the authenticated session
+- Persistent SQLite database using a Docker named volume
 
-| Organisation | Plan | Username | Password |
-| --- | --- | --- | --- |
-| Flavours Restaurant | Starter Plan, 25 ingredients | `restaurant` | `restaurant123` |
-| Flavours Cafe | Growth Plan, 25 ingredients | `cafe` | `cafe123` |
+## Technology stack
 
-The demo accounts are for local coursework only. The app requires a `SECRET_KEY` of at least 32 characters and will stop with an error if it is missing or too short.
+| Component | Technology |
+|---|---|
+| Backend | Python and Flask |
+| Database | SQLite |
+| Frontend | HTML, CSS and JavaScript |
+| Charts | Chart.js |
+| Containerisation | Docker |
+| Deployment | Docker Compose |
 
-When the app starts, it updates the two existing demo organisation rows in place. Their organisation IDs and all related records are preserved. The dashboard charts load Chart.js from a CDN, so an internet connection is needed to display the charts.
+## Demo organisations and accounts
 
-## Web pages
+The application initialises two demonstration organisations when it starts.
 
-- `/login` signs into the Flavours Restaurant or Flavours Cafe workspace.
-- `/dashboard` shows the signed-in organisation, plan, inventory count, and plan allowance.
-- `/ingredients` lists ingredients and provides forms to add, edit, and delete them.
-- `/purchases` records deliveries and displays that organisation's purchase history.
-- `/waste` records discarded ingredients and displays that organisation's waste history.
-- `/expiry` shows expired, near-expiry, and later-expiry purchase batches. The dashboard also shows an expiry summary.
-- `/reports` shows inventory, purchase, waste, and expiry reports. The waste report can be filtered by date range.
+| Organisation | Plan | Ingredient limit | Username | Password |
+|---|---|---:|---|---|
+| Flavours Restaurant | Starter Plan | 15 | `restaurant` | `restaurant123` |
+| Flavours Cafe | Growth Plan | 25 | `cafe` | `cafe123` |
 
-## Starter API
+These credentials are provided for local coursework demonstration only. Do not use them for a public production deployment.
 
-- `POST /login` with `username` and `password`
-- `POST /logout`
-- `GET /api/organisation` for the signed-in organisation's plan
-- `GET /api/ingredients` to list that organisation's ingredients
-- `POST /api/ingredients` with `name` and `unit` to add one within its plan limit
+## Run with Docker (recommended)
 
-The login session determines the organisation. Ingredient, purchase, and waste routes use the signed-in organisation. Purchase and waste records are linked to an ingredient and organisation in SQLite. Waste quantities are limited by that organisation's recorded purchases less previous waste entries.
+### Requirements
 
-## Docker deployment (Ubuntu 22.04)
+- Ubuntu or another Linux environment
+- Docker Engine
+- Docker Compose
 
-Run these commands in an Ubuntu terminal, from the project folder shared with the Ubuntu VM. Do not run them from Windows PowerShell.
-
-1. Stop any locally running Flask app so the SQLite file is not being changed during the initial copy.
-2. Check that the existing database is present:
-
-   ```bash
-   ls -l instance/inventory.db
-   ```
-
-3. Build and start the application with Docker Compose 1.29.2:
-
-   ```bash
-   docker-compose up -d --build
-   ```
-
-4. Check the service and, if needed, view its startup log:
-
-   ```bash
-   docker-compose ps
-   docker-compose logs -f web
-   ```
-
-5. Open `http://localhost:5000/login` in a browser running in Ubuntu. If opening the app from Windows, use the Ubuntu VM's reachable IP address with port `5000`; access depends on the VirtualBox network mode.
-
-The `web` service exposes port `5000`. The Docker image includes the Flask application, schema, templates, static files, and requirements. `docker-compose.yml` uses Compose file version 3.8, which is supported by Docker Compose 1.29.2.
-
-### Database persistence and existing data
-
-The application database is stored in the named Docker volume `restaurant_inventory_data`, mounted at `/app/instance`. On the first start only, if the volume does not already contain `inventory.db`, `docker-entrypoint.sh` copies the existing `instance/inventory.db` from the project folder. That source folder is mounted read-only, so the original database file is not overwritten or deleted. The container uses the copy in the named volume after that; later starts reuse it.
-
-Use `docker-compose down` to stop the service. The named database volume remains in place. Do not use `docker-compose down -v` if you want to keep the Docker database.
-
-To configure a secure key, create a local `.env` file in the project directory and set `SECRET_KEY` to a random value at least 32 characters long. You can generate one in Ubuntu with:
+### 1. Clone the repository
 
 ```bash
-python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))"
+git clone https://github.com/Jeru1302/Restaurant-Inventory-SaaS.git
+cd Restaurant-Inventory-SaaS
 ```
 
-Copy the generated `SECRET_KEY=...` line into `.env`. Compose reads it automatically, and its required-variable check refuses to continue if the key is missing. `.env` is excluded from both Git and the Docker build context. Do not share or commit that secret; resolved Compose configuration output can contain environment values. Set the same variable in the environment when running the app outside Compose. The dashboard charts use Chart.js from a CDN and therefore need internet access in the browser.
+### 2. Create the application secret
+
+Generate a random secret key and save it in a local `.env` file:
+
+```bash
+python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))" > .env
+```
+
+The `.env` file is local configuration and is excluded from Git.
+
+### 3. Build and start the application
+
+```bash
+docker-compose up -d --build
+```
+
+If your Docker installation uses the newer Compose plugin, use:
+
+```bash
+docker compose up -d --build
+```
+
+### 4. Check the application
+
+```bash
+docker-compose ps
+docker-compose logs web
+```
+
+Open the application in a browser:
+
+```text
+http://localhost:5000/login
+```
+
+If the browser is outside the Linux VM, use the VM's reachable IP address with port `5000`, depending on the virtual machine's network configuration.
+
+### 5. Stop the application
+
+```bash
+docker-compose down
+```
+
+The named database volume is retained when the application is stopped this way.
+
+**Important:** Do not run `docker-compose down -v` unless you intend to delete the persistent database volume and its data.
+
+## Run locally without Docker (optional)
+
+### Requirements
+
+- Python 3
+- pip
+
+Create and activate a virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install the dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Set a secret key and start Flask:
+
+```bash
+export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+python3 app.py
+```
+
+Open:
+
+```text
+http://localhost:5000/login
+```
+
+On Windows PowerShell, set the key with:
+
+```powershell
+$env:SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+python app.py
+```
+
+## Application pages
+
+| Page | Function |
+|---|---|
+| `/login` | Sign in to an organisation |
+| `/dashboard` | Organisation overview, plan and inventory summary |
+| `/ingredients` | Manage ingredients |
+| `/purchases` | Record and review purchases |
+| `/waste` | Record and review waste |
+| `/expiry` | View expired, near-expiry and upcoming purchase batches |
+| `/reports` | Review inventory, purchase, waste and expiry reports |
+
+## Tenant isolation and plan enforcement
+
+The application uses a shared Flask application and SQLite database for both organisations.
+
+After successful login, the server stores the authenticated user's organisation ID in the session. Data queries and operations use that organisation ID to restrict access to its own records.
+
+The server checks the organisation's ingredient count before allowing a new ingredient to be created.
+
+- **Starter Plan:** maximum 15 ingredients.
+- **Growth Plan:** maximum 25 ingredients.
+
+The plan limit is enforced by the server, not just by the interface.
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/login` | Authenticate an organisation user |
+| POST | `/logout` | End the current session |
+| GET | `/api/organisation` | Return the signed-in organisation's plan details |
+| GET | `/api/ingredients` | List the signed-in organisation's ingredients |
+| POST | `/api/ingredients` | Add an ingredient within the organisation's plan limit |
+
+The organisation ID is taken from the authenticated session. It is not accepted from the client as the authority for selecting another organisation's data.
+
+## Database and persistence
+
+The application uses SQLite at:
+
+```text
+instance/inventory.db
+```
+
+When the application starts, it creates the required tables and initialises the two demonstration organisations and user accounts.
+
+In Docker deployment, the database is stored in the named volume:
+
+```text
+restaurant_inventory_data
+```
+
+The volume is mounted at `/app/instance`, so application data remains available after the container is stopped and restarted.
+
+A fresh clone does not include the local database file. The application creates a new database on first startup.
+
+## Testing performed
+
+The following acceptance checks were performed:
+
+1. **Normal use:** Both organisations logged in and used their own inventory and related application features.
+2. **Tenant isolation:** A record belonging to one organisation was not accessible using the other organisation's session.
+3. **Plan limit:** The Restaurant Starter Plan rejected an additional ingredient after reaching 15, while the Café Growth Plan allowed ingredients up to its limit of 25.
+
+Test results and screenshots are submitted separately as practical-work evidence.
+
+## Project files
+
+```text
+Restaurant-Inventory-SaaS/
+├── app.py
+├── schema.sql
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── docker-entrypoint.sh
+├── seed_demo_data.py
+├── static/
+│   └── style.css
+└── templates/
+    ├── base.html
+    ├── dashboard.html
+    ├── edit_ingredient.html
+    ├── edit_purchase.html
+    ├── expiry.html
+    ├── inventory.html
+    ├── login.html
+    ├── purchases.html
+    ├── reports.html
+    └── waste.html
+```
+
+## Notes
+
+- The project uses synthetic demonstration data for coursework.
+- The dashboard charts load Chart.js from a CDN and require browser internet access.
+- The demo credentials and default configuration are for local testing, not production use.
+- A strong, private `SECRET_KEY` must be configured before starting the application.
